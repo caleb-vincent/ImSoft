@@ -6,12 +6,6 @@
 
 enum class texture_type_t { NONE = 0, ALPHA8, VALUE8, COLOR8, COLOR16, COLOR24, COLOR32 };
 
-#if defined(__cplusplus) && __cplusplus >= 201103L
-#   define INLINE_CONSTEXPR constexpr
-#else
-#   define INLINE_CONSTEXPR inline
-#endif
-
 template<typename T> INLINE_CONSTEXPR texture_type_t TextureType() { return texture_type_t::NONE; }
 template<> INLINE_CONSTEXPR texture_type_t TextureType<alpha8_t>() { return texture_type_t::ALPHA8; }
 template<> INLINE_CONSTEXPR texture_type_t TextureType<value8_t>() { return texture_type_t::VALUE8; }
