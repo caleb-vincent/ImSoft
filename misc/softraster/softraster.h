@@ -12,8 +12,7 @@ void renderQuadCore(
     texture_t<SCREEN>               &screen,
     const texture_t<TEXTURE>        &tex,
     const clip_t<POS>               &clip,
-    const rectangle_t<POS, COLOR>   &quad,
-    const bool                      alphaBlend
+    const rectangle_t<POS, COLOR>   &quad
 )
 {
     if ((quad.p2.x < clip.x.min) ||
@@ -49,49 +48,31 @@ void renderQuadCore(
 
     bool blit = ((duDx == 1.0f) && (dvDy == 1.0f));
 
-    if (blit)
+    uint8_t const alpha{ quad.p1.c.A() };
+
+    if( alpha > 0)
     {
-        const POS u = startu - rx.min;
-        const POS v = startv - ry.min;
-        if (alphaBlend)
+        if (blit)
         {
+            const POS u = startu - rx.min;
+            const POS v = startv - ry.min;
             for (POS y = ry.min; y < ry.max; ++y)
             {
                 for (POS x = rx.min; x < rx.max; ++x)
                 {
-                    screen.at(x, y) %= quad.p1.c * tex.at(x + u, y + v);
+                    auto const c{ quad.p1.c * tex.at(x + u, y + v) };
+                    if(c.A() > 0)
+                    {
+                        if(c.A() == 0xFFu)
+                        {
+                            screen.at(x, y) = c;
+                        }
+                        else
+                        {
+                            screen.at(x, y) %= c;
+                        }
+                    }
                 }
-            }
-        }
-        else
-        {
-            for (POS y = ry.min; y < ry.max; ++y)
-            {
-                for (POS x = rx.min; x < rx.max; ++x)
-                {
-                    screen.at(x, y) = quad.p1.c * tex.at(x + u, y + v);
-                }
-            }
-        }
-    }
-    else
-    {
-        if (alphaBlend)
-        {
-            float v = startv;
-            POS y = ry.min;
-            while (y < ry.max)
-            {
-                float u = startu;
-                POS x = rx.min;
-                while (x < rx.max)
-                {
-                    screen.at(x, y) %= quad.p1.c * tex.at(u, v);
-                    ++x;
-                    u += duDx;
-                }
-                ++y;
-                v += dvDy;
             }
         }
         else
@@ -104,7 +85,18 @@ void renderQuadCore(
                 POS x = rx.min;
                 while (x < rx.max)
                 {
-                    screen.at(x, y) = quad.p1.c * tex.at(u, v);
+                    auto const c{ quad.p1.c * tex.at(u, v) };
+                    if(c.A() > 0)
+                    {
+                        if(c.A() == 0xFFu)
+                        {
+                            screen.at(x, y) = c;
+                        }
+                        else
+                        {
+                            screen.at(x, y) %= c;
+                        }
+                    }
                     ++x;
                     u += duDx;
                 }
@@ -119,8 +111,7 @@ template<typename POS, typename SCREEN, typename COLOR>
 void renderQuadCore(
     texture_t<SCREEN>               &screen,
     const clip_t<POS>               &clip,
-    const rectangle_t<POS, COLOR>   &quad,
-    const bool                      alphaBlend
+    const rectangle_t<POS, COLOR>   &quad
 )
 {
     if ((quad.p2.x < clip.x.min) ||
@@ -132,23 +123,21 @@ void renderQuadCore(
     const range_t<POS> rx = inl_min({quad.p1.x, quad.p2.x}, clip.x);
     const range_t<POS> ry = inl_min({quad.p1.y, quad.p2.y}, clip.y);
 
-    if (alphaBlend)
+    uint8_t const alpha{ quad.p1.c.A() };
+    if(alpha > 0)
     {
         for (POS y = ry.min; y < ry.max; ++y)
         {
             for (POS x = rx.min; x < rx.max; ++x)
             {
-                screen.at(x, y) %= quad.p1.c;
-            }
-        }
-    }
-    else
-    {
-        for (POS y = ry.min; y < ry.max; ++y)
-        {
-            for (POS x = rx.min; x < rx.max; ++x)
-            {
-                screen.at(x, y) = quad.p1.c;
+                if(alpha == 0xFFu)
+                {
+                    screen.at(x, y) = quad.p1.c;
+                }
+                else
+                {
+                    screen.at(x, y) %= quad.p1.c;
+                }
             }
         }
     }
@@ -159,38 +148,37 @@ void renderQuad(
     texture_t<SCREEN>               &screen,
     const texture_base_t            *tex,
     const clip_t<POS>               &clip,
-    const rectangle_t<POS, COLOR>   &quad,
-    const bool                      alphaBlend
+    const rectangle_t<POS, COLOR>   &quad
 )
 {
     switch (tex == nullptr ? texture_type_t::NONE : tex->type)
     {
     case texture_type_t::ALPHA8:
-        renderQuadCore(screen, *reinterpret_cast<const texture_alpha8_t*>(tex), clip, quad, alphaBlend);
+        renderQuadCore(screen, *reinterpret_cast<const texture_alpha8_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::VALUE8:
-        renderQuadCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, quad, alphaBlend);
+        renderQuadCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR8:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, quad, alphaBlend);
+        renderQuadCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR16:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color16_t*>(tex), clip, quad, alphaBlend);
+        renderQuadCore(screen, *reinterpret_cast<const texture_color16_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR24:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color24_t*>(tex), clip, quad, alphaBlend);
+        renderQuadCore(screen, *reinterpret_cast<const texture_color24_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR32:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color32_t*>(tex), clip, quad, alphaBlend);
+        renderQuadCore(screen, *reinterpret_cast<const texture_color32_t*>(tex), clip, quad);
         break;
 
     default:
-        renderQuadCore(screen, clip, quad, alphaBlend);
+        renderQuadCore(screen, clip, quad);
         break;
     }
 }
@@ -203,11 +191,11 @@ void renderTriCore(
     const range_t<POS>          &rY,
     const range_t<POS>          &rX1,
     const range_t<POS>          &rX2,
-    const bary_t<POS, COLOR>    &bary,
-    const bool                  alphaBlend
+    const bary_t<POS, COLOR>    &bary
 )
 {
-    if (alphaBlend)
+    uint8_t const alpha{ bary.a.c.A() };
+    if(alpha > 0)
     {
         const range_t<POS> ry = inl_min(rY, clip.y);
         for (POS y = ry.min; y < ry.max; ++y)
@@ -219,31 +207,20 @@ void renderTriCore(
             {
                 pixel_t<POS, COLOR> p; p.x = x; p.y = y;
                 barycentricUV(p, bary);
-
                 POS u = (POS)((p.u * tex.w) + 0.5f) % tex.w;
                 POS v = (POS)((p.v * tex.h) + 0.5f) % tex.h;
-
-                screen.at(x, y) %= bary.a.c * tex.at(u, v);
-            }
-        }
-    }
-    else
-    {
-        const range_t<POS> ry = inl_min(rY, clip.y);
-        for (POS y = ry.min; y < ry.max; ++y)
-        {
-            const float f = (y - rY.min) / (float)(rY.max - rY.min);
-            const range_t<POS> rx =
-                inl_min({lerp(rX1.min, rX2.min, f), lerp(rX1.max, rX2.max, f)}, clip.x);
-            for (POS x = rx.min; x < rx.max; ++x)
-            {
-                pixel_t<POS, COLOR> p; p.x = x; p.y = y;
-                barycentricUV(p, bary);
-
-                POS u = (POS)((p.u * tex.w) + 0.5f) % tex.w;
-                POS v = (POS)((p.v * tex.h) + 0.5f) % tex.h;
-
-                screen.at(x, y) = bary.a.c * tex.at(u, v);
+                auto const c{ bary.a.c * tex.at(u, v) };
+                if(c.A() > 0)
+                {
+                    if(c.A() == 0xFFu)
+                    {
+                        screen.at(x, y) = p.c;
+                    }
+                    else
+                    {
+                        screen.at(x, y) %= c;
+                    }
+                }
             }
         }
     }
@@ -257,13 +234,13 @@ void renderTriCore(
     const range_t<POS>          &rX1,
     const range_t<POS>          &rX2,
     const bary_t<POS, COLOR>    &bary,
-    const bool                  uvBlend,
-    const bool                  alphaBlend
+    const bool                  uvBlend
 )
 {
-    if (uvBlend)
+    uint8_t const alpha{ bary.a.c.A() };
+    if(alpha > 0)
     {
-        if (alphaBlend)
+        if (uvBlend)
         {
             const range_t<POS> ry = inl_min(rY, clip.y);
             for (POS y = ry.min; y < ry.max; ++y)
@@ -275,7 +252,14 @@ void renderTriCore(
                 {
                     pixel_t<POS, COLOR> p; p.x = x; p.y = y;
                     barycentricCol(p, bary);
-                    screen.at(x, y) %= p.c;
+                    if(alpha == 0xFFu)
+                    {
+                        screen.at(x, y) = p.c;
+                    }
+                    else
+                    {
+                        screen.at(x, y) %= p.c;
+                    }
                 }
             }
         }
@@ -289,40 +273,14 @@ void renderTriCore(
                     inl_min({lerp(rX1.min, rX2.min, f), lerp(rX1.max, rX2.max, f)}, clip.x);
                 for (POS x = rx.min; x < rx.max; ++x)
                 {
-                    pixel_t<POS, COLOR> p; p.x = x; p.y = y;
-                    barycentricCol(p, bary);
-                    screen.at(x, y) = p.c;
-                }
-            }
-        }
-    }
-    else
-    {
-        if (alphaBlend)
-        {
-            const range_t<POS> ry = inl_min(rY, clip.y);
-            for (POS y = ry.min; y < ry.max; ++y)
-            {
-                const float f = (y - rY.min) / (float)(rY.max - rY.min);
-                const range_t<POS> rx =
-                    inl_min({lerp(rX1.min, rX2.min, f), lerp(rX1.max, rX2.max, f)}, clip.x);
-                for (POS x = rx.min; x < rx.max; ++x)
-                {
-                    screen.at(x, y) %= bary.a.c;
-                }
-            }
-        }
-        else
-        {
-            const range_t<POS> ry = inl_min(rY, clip.y);
-            for (POS y = ry.min; y < ry.max; ++y)
-            {
-                const float f = (y - rY.min) / (float)(rY.max - rY.min);
-                const range_t<POS> rx =
-                    inl_min({lerp(rX1.min, rX2.min, f), lerp(rX1.max, rX2.max, f)}, clip.x);
-                for (POS x = rx.min; x < rx.max; ++x)
-                {
-                    screen.at(x, y) = bary.a.c;
+                    if(alpha == 0xFFu)
+                    {
+                        screen.at(x, y) = bary.a.c;
+                    }
+                    else
+                    {
+                        screen.at(x, y) %= bary.a.c;
+                    }
                 }
             }
         }
@@ -338,38 +296,37 @@ void renderTri(
     const range_t<POS>          &rX1,
     const range_t<POS>          &rX2,
     const bary_t<POS, COLOR>    &bary,
-    const bool                  uvBlend,
-    const bool                  alphaBlend
+    const bool                  uvBlend
 )
 {
     switch (tex == nullptr ? texture_type_t::NONE : tex->type)
     {
     case texture_type_t::ALPHA8:
-        renderTriCore(screen, *reinterpret_cast<const texture_alpha8_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
+        renderTriCore(screen, *reinterpret_cast<const texture_alpha8_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::VALUE8:
-        renderTriCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
+        renderTriCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR8:
-        renderTriCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
+        renderTriCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR16:
-        renderTriCore(screen, *reinterpret_cast<const texture_color16_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
+        renderTriCore(screen, *reinterpret_cast<const texture_color16_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR24:
-        renderTriCore(screen, *reinterpret_cast<const texture_color24_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
+        renderTriCore(screen, *reinterpret_cast<const texture_color24_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR32:
-        renderTriCore(screen, *reinterpret_cast<const texture_color32_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
+        renderTriCore(screen, *reinterpret_cast<const texture_color32_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     default:
-        renderTriCore(screen, clip, rY, rX1, rX2, bary, uvBlend, alphaBlend);
+        renderTriCore(screen, clip, rY, rX1, rX2, bary, uvBlend);
         break;
     }
 }
@@ -380,8 +337,7 @@ void renderTri(
     const texture_base_t    *tex,
     const clip_t<POS>       &clip,
     triangle_t<POS, COLOR>  &tri,
-    const bool              uvBlend,
-    const bool              alphaBlend
+    const bool              uvBlend
 )
 {
     if (tri.p1.y > tri.p2.y) swap(&(tri.p1), &(tri.p2));
@@ -407,7 +363,7 @@ void renderTri(
                 { tri.p1.x, tri.p3.x },
                 { tri.p1.x, tri.p3.x },
                 baryPre(tri.p1, tri.p2, tri.p3),
-                uvBlend, alphaBlend
+                uvBlend
             );
         }
         else // Flat bottom triangle
@@ -419,7 +375,7 @@ void renderTri(
                 { tri.p1.x, tri.p1.x },
                 { tri.p2.x, tri.p3.x },
                 baryPre(tri.p1, tri.p2, tri.p3),
-                uvBlend, alphaBlend
+                uvBlend
             );
         }
     }
@@ -432,7 +388,7 @@ void renderTri(
             { tri.p1.x, tri.p2.x },
             { tri.p3.x, tri.p3.x },
             baryPre(tri.p1, tri.p2, tri.p3),
-            uvBlend, alphaBlend
+            uvBlend
         );
     }
     else
@@ -450,7 +406,7 @@ void renderTri(
             { tri.p1.x, tri.p1.x },
             { tri.p3.x, p4.x },
             baryPre(tri.p1, tri.p2, p4),
-            uvBlend, alphaBlend
+            uvBlend
         );
 
         renderTri(screen, tex, clip,
@@ -458,7 +414,7 @@ void renderTri(
             { tri.p2.x, p4.x },
             { tri.p3.x, tri.p3.x },
             baryPre(tri.p2, p4, tri.p3),
-            uvBlend, alphaBlend
+            uvBlend
         );
     }
 }
@@ -566,9 +522,8 @@ void renderCommand(
                 quad.p2.c = quad.p1.c;
 
                 const bool noUV = (quad.p1.u == quad.p2.u) && (quad.p1.v == quad.p2.v);
-                const bool alphaBlend = true;
 
-                renderQuad(screen, noUV ? nullptr : texture, clip, quad, alphaBlend);
+                renderQuad(screen, noUV ? nullptr : texture, clip, quad);
 
                 i += 3;
                 continue;
@@ -613,9 +568,8 @@ void renderCommand(
         const bool noUV = (tri.p1.u == tri.p2.u) && (tri.p1.u == tri.p3.u) &&
                           (tri.p1.v == tri.p2.v) && (tri.p1.v == tri.p3.v);
         const bool flatCol = noUV || ((tri.p1.c == tri.p2.c) && (tri.p1.c == tri.p3.c));
-        const bool alphaBlend = true;
 
-        renderTri(screen, noUV ? nullptr : texture, clip, tri, !flatCol, alphaBlend);
+        renderTri(screen, noUV ? nullptr : texture, clip, tri, !flatCol);
     }
 }
 
