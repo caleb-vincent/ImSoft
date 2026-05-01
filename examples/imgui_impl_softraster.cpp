@@ -43,6 +43,10 @@ void ImGui_ImplSoftraster_RenderDrawData(ImDrawData* draw_data)
         renderDrawLists<int32_t>(draw_data, *reinterpret_cast<texture_value8_t*>(Screen));
         break;
 
+    case texture_type_t::COLOR8:
+        renderDrawLists<int32_t>(draw_data, *reinterpret_cast<texture_color8_t*>(Screen));
+        break;
+
     case texture_type_t::COLOR16:
         renderDrawLists<int32_t>(draw_data, *reinterpret_cast<texture_color16_t*>(Screen));
         break;

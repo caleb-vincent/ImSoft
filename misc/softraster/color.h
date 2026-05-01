@@ -13,8 +13,18 @@
 #define C16G(C) ((C) & C16GMASK)
 #define C16B(C) ((C) & C16BMASK)
 
+
+#define C8RMASK 0xE0
+#define C8GMASK 0x1C
+#define C8BMASK 0x03
+
+#define C8R(C) ((C) & C8RMASK)
+#define C8G(C) ((C) & C8GMASK)
+#define C8B(C) ((C) & C8BMASK)
+
 struct alpha8_t;
 struct value8_t;
+struct color8_t;
 struct color16_t;
 struct color16_alpha8_t;
 struct color24_t;
@@ -24,6 +34,7 @@ struct color32_t;
 
 inline alpha8_t         operator+(alpha8_t          lhs, const alpha8_t         &rhs);
 inline value8_t         operator+(value8_t          lhs, const value8_t         &rhs);
+inline color8_t         operator+(color8_t          lhs, const color8_t         &rhs);
 inline color16_t        operator+(color16_t         lhs, const color16_t        &rhs);
 inline color16_alpha8_t operator+(color16_alpha8_t  lhs, const color16_alpha8_t &rhs);
 inline color24_t        operator+(color24_t         lhs, const color24_t        &rhs);
@@ -33,12 +44,14 @@ inline color32_t        operator+(color32_t         lhs, const color32_t        
 
 inline alpha8_t         operator*(alpha8_t          lhs, const float rhs);
 inline value8_t         operator*(value8_t          lhs, const float rhs);
+inline color8_t         operator*(color8_t          lhs, const float rhs);
 inline color16_t        operator*(color16_t         lhs, const float rhs);
 inline color16_alpha8_t operator*(color16_alpha8_t  lhs, const float rhs);
 inline color24_t        operator*(color24_t         lhs, const float rhs);
 inline color32_t        operator*(color32_t         lhs, const float rhs);
 inline alpha8_t         operator*(const float lhs, alpha8_t          rhs);
 inline value8_t         operator*(const float lhs, value8_t          rhs);
+inline color8_t         operator*(const float lhs, color8_t          rhs);
 inline color16_t        operator*(const float lhs, color16_t         rhs);
 inline color16_alpha8_t operator*(const float lhs, color16_alpha8_t  rhs);
 inline color24_t        operator*(const float lhs, color24_t         rhs);
@@ -48,15 +61,24 @@ inline color32_t        operator*(const float lhs, color32_t         rhs);
 
 inline alpha8_t         operator*(      alpha8_t   lhs, const alpha8_t  &rhs);
 inline color32_t        operator*(const alpha8_t  &lhs, const value8_t  &rhs);
+inline color32_t        operator*(const alpha8_t  &lhs, const color8_t &rhs);
 inline color16_alpha8_t operator*(const alpha8_t  &lhs, const color16_t &rhs);
 inline color32_t        operator*(const alpha8_t  &lhs, const color24_t &rhs);
 inline color32_t        operator*(const alpha8_t  &lhs,       color32_t  rhs);
 
 inline color32_t        operator*(const value8_t  &lhs, const alpha8_t  &rhs);
 inline value8_t         operator*(      value8_t   lhs, const value8_t  &rhs);
+inline color8_t         operator*(      value8_t  &lhs, const color8_t   rhs);
 inline color16_t        operator*(const value8_t  &lhs,       color16_t  rhs);
 inline color24_t        operator*(const value8_t  &lhs,       color24_t  rhs);
 inline color32_t        operator*(const value8_t  &lhs,       color32_t  rhs);
+
+inline color32_t        operator*(const color8_t  &lhs, const alpha8_t  &rhs);
+inline color8_t         operator*(      color8_t   lhs, const value8_t  &rhs);
+inline color8_t         operator*(      color8_t   lhs, const color8_t  &rhs);
+inline color16_t        operator*(const color8_t  &lhs,       color16_t  rhs);
+inline color24_t        operator*(const color8_t  &lhs,       color24_t  rhs);
+inline color32_t        operator*(const color8_t  &lhs,       color32_t  rhs);
 
 inline color16_alpha8_t operator*(const color16_t &lhs, const alpha8_t  &rhs);
 inline color16_t        operator*(      color16_t  lhs, const value8_t  &rhs);
@@ -66,12 +88,14 @@ inline color32_t        operator*(const color16_t &lhs,       color32_t  rhs);
 
 inline color32_t        operator*(const color24_t &lhs, const alpha8_t  &rhs);
 inline color24_t        operator*(      color24_t  lhs, const value8_t  &rhs);
+inline color24_t        operator*(      color24_t  lhs, const color8_t  &rhs);
 inline color24_t        operator*(      color24_t  lhs, const color16_t &rhs);
 inline color24_t        operator*(      color24_t  lhs, const color24_t &rhs);
 inline color32_t        operator*(const color24_t &lhs,       color32_t  rhs);
 
 inline color32_t        operator*(      color32_t  lhs, const alpha8_t  &rhs);
 inline color32_t        operator*(      color32_t  lhs, const value8_t  &rhs);
+inline color32_t        operator*(      color32_t  lhs, const color8_t  &rhs);
 inline color32_t        operator*(      color32_t  lhs, const color16_t &rhs);
 inline color32_t        operator*(      color32_t  lhs, const color24_t &rhs);
 inline color32_t        operator*(      color32_t  lhs, const color32_t &rhs);
@@ -79,11 +103,13 @@ inline color32_t        operator*(      color32_t  lhs, const color32_t &rhs);
 inline color16_alpha8_t operator*(color16_alpha8_t lhs, const color16_alpha8_t &rhs);
 inline color16_alpha8_t operator*(color16_alpha8_t lhs, const alpha8_t  &rhs);
 inline color16_alpha8_t operator*(color16_alpha8_t lhs, const value8_t  &rhs);
+inline color16_alpha8_t operator*(color16_alpha8_t lhs, const color8_t  &rhs);
 inline color16_alpha8_t operator*(color16_alpha8_t lhs, const color16_t &rhs);
 inline color32_t        operator*(const color16_alpha8_t &lhs, color24_t rhs);
 inline color32_t        operator*(const color16_alpha8_t &lhs, color32_t rhs);
 inline color16_alpha8_t operator*(const alpha8_t  &lhs, color16_alpha8_t rhs);
 inline color16_alpha8_t operator*(const value8_t  &lhs, color16_alpha8_t rhs);
+inline color16_alpha8_t operator*(const color8_t  &lhs, color16_alpha8_t rhs);
 inline color16_alpha8_t operator*(const color16_t &lhs, color16_alpha8_t rhs);
 inline color32_t        operator*(      color24_t  lhs, const color16_alpha8_t &rhs);
 inline color32_t        operator*(      color32_t  lhs, const color16_alpha8_t &rhs);
@@ -110,30 +136,42 @@ inline color32_t        operator*(      color32_t  lhs, const color16_alpha8_t &
 
 inline alpha8_t         operator%(const alpha8_t  &lhs,       alpha8_t   rhs);
 inline value8_t         operator%(const alpha8_t  &lhs,       value8_t   rhs);
+inline color8_t         operator%(const alpha8_t  &lhs,       color8_t   rhs);
 inline color16_t        operator%(const alpha8_t  &lhs,       color16_t  rhs);
 inline color24_t        operator%(const alpha8_t  &lhs,       color24_t  rhs);
 inline color32_t        operator%(const alpha8_t  &lhs,       color32_t  rhs);
 
 inline value8_t         operator%(      value8_t   lhs, const alpha8_t  &rhs);
 inline value8_t         operator%(const value8_t  &lhs,       value8_t   rhs);
+inline color8_t         operator%(const value8_t  &lhs,       color8_t   rhs);
 inline color16_t        operator%(const value8_t  &lhs,       color16_t  rhs);
 inline color24_t        operator%(const value8_t  &lhs,       color24_t  rhs);
 inline color32_t        operator%(const value8_t  &lhs,       color32_t  rhs);
 
+inline color8_t         operator%(      color8_t   lhs, const alpha8_t  &rhs);
+inline value8_t         operator%(const color8_t  &lhs,       value8_t   rhs);
+inline color8_t         operator%(const color8_t  &lhs,       color8_t   rhs);
+inline color16_t        operator%(const color8_t  &lhs,       color16_t  rhs);
+inline color24_t        operator%(const color8_t  &lhs,       color24_t  rhs);
+inline color32_t        operator%(const color8_t  &lhs,       color32_t  rhs);
+
 inline color16_t        operator%(      color16_t  lhs, const alpha8_t  &rhs);
 inline value8_t         operator%(const color16_t &lhs,       value8_t   rhs);
+inline color8_t        operator%(const color16_t  &lhs,      color8_t   rhs);
 inline color16_t        operator%(const color16_t &lhs,       color16_t  rhs);
 inline color24_t        operator%(const color16_t &lhs,       color24_t  rhs);
 inline color32_t        operator%(const color16_t &lhs,       color32_t  rhs);
 
 inline color24_t        operator%(      color24_t  lhs, const alpha8_t  &rhs);
 inline value8_t         operator%(const color24_t &lhs,       value8_t   rhs);
+inline color8_t         operator%(const color24_t &lhs,       color8_t   rhs);
 inline color16_t        operator%(const color24_t &lhs,       color16_t  rhs);
 inline color24_t        operator%(const color24_t &lhs,       color24_t  rhs);
 inline color32_t        operator%(const color24_t &lhs,       color32_t  rhs);
 
 inline color32_t        operator%(      color32_t  lhs, const alpha8_t  &rhs);
 inline value8_t         operator%(const color32_t &lhs,       value8_t   rhs);
+inline color8_t         operator%(const color32_t &lhs,       color8_t   rhs);
 inline color16_t        operator%(const color32_t &lhs,       color16_t  rhs);
 inline color24_t        operator%(const color32_t &lhs,       color24_t  rhs);
 inline color32_t        operator%(      color32_t  lhs, const color32_t &rhs);
@@ -141,6 +179,7 @@ inline color32_t        operator%(      color32_t  lhs, const color32_t &rhs);
 inline color16_alpha8_t operator%(color16_alpha8_t lhs, const color16_alpha8_t &rhs);
 inline color16_alpha8_t operator%(color16_alpha8_t lhs, const alpha8_t  &rhs);
 inline value8_t         operator%(const color16_alpha8_t &lhs, value8_t  rhs);
+inline color8_t         operator%(const color16_alpha8_t &lhs, color8_t  rhs);
 inline color16_t        operator%(const color16_alpha8_t &lhs, color16_t rhs);
 inline color24_t        operator%(const color16_alpha8_t &lhs, color24_t rhs);
 inline color32_t        operator%(const color16_alpha8_t &lhs, color32_t rhs);
@@ -163,6 +202,7 @@ struct alpha8_t
     template<typename COLOR>
     explicit inline alpha8_t(const COLOR &rhs) : a(rhs.A()) { }
 
+    inline alpha8_t &operator=(const alpha8_t &rhs) = default;
     template<typename COLOR> inline alpha8_t &operator=(const COLOR &rhs) { a = rhs.A(); return *this; }
     template<typename T> inline alpha8_t &operator+=(const T &rhs) { return *this = *this + rhs; }
     template<typename T> inline alpha8_t &operator*=(const T &rhs) { return *this = *this * rhs; }
@@ -176,6 +216,7 @@ struct alpha8_t
     inline uint8_t B() const { return 0xFF; }
     inline uint8_t A() const { return a; }
     inline uint8_t V() const { return a; }
+    inline uint16_t RGB8() const { return (((a * 0x7) / 0xFF) << 0x5) | (((a * 0x7) / 0xFF) << 0x2) | ((a * 0x3) / 0xFF); }
     inline uint16_t RGB16() const { return (((a * 0x1F) / 0xFF) << 0xB) | (((a * 0x3FU) / 0xFF) << 0x5) | ((a * 0x1F) / 0xFF); }
     inline uint32_t RGBA32() const { return 0xFFFFFF00 | a; }
 };
@@ -193,6 +234,7 @@ struct value8_t
     template<typename COLOR>
     explicit inline value8_t(const COLOR &rhs) : v(rhs.V()) { }
 
+    inline value8_t &operator=(const value8_t &rhs) = default;
     template<typename COLOR> inline value8_t &operator=(const COLOR &rhs) { v = rhs.V(); return *this; }
     template<typename T> inline value8_t &operator+=(const T &rhs) { return *this = *this + rhs; }
     template<typename T> inline value8_t &operator*=(const T &rhs) { return *this = *this * rhs; }
@@ -206,8 +248,43 @@ struct value8_t
     inline uint8_t B() const { return v; }
     inline uint8_t A() const { return 0xFF; }
     inline uint8_t V() const { return v; }
+    inline uint16_t RGB8() const { return (((v * 0x7) / 0xFF) << 0x5) | (((v * 0x7) / 0xFF) << 0x2) | ((v * 0x3) / 0xFF); }
     inline uint16_t RGB16() const { return (((v * 0x1F) / 0xFF) << 0xB) | (((v * 0x3F) / 0xFF) << 0x5) | ((v * 0x1F) / 0xFF); }
     inline uint32_t RGBA32() const { return (v << 24) | (v << 16) | (v << 8) | v;}
+};
+
+struct color8_t
+{
+    uint8_t rgb;
+
+    color8_t() = default;
+    color8_t(const uint8_t value) : rgb(value) {}
+    color8_t(const signed int value) : rgb(value) {}
+    color8_t(const unsigned int value) : rgb(value) {}
+    color8_t(const color8_t &rhs) : rgb(rhs.rgb) {}
+
+    template<typename COLOR>
+    explicit inline color8_t(const COLOR &rhs) : rgb(rhs.RGB8()) { }
+
+    inline color8_t &operator=(const color8_t &rhs) = default;
+    template<typename COLOR> inline color8_t &operator=(const COLOR &rhs) { rgb = rhs.RGB8(); return *this; }
+    template<typename T> inline color8_t &operator+=(const T &rhs) { return *this = *this + rhs; }
+    template<typename T> inline color8_t &operator*=(const T &rhs) { return *this = *this * rhs; }
+    template<typename T> inline color8_t &operator%=(const T &rhs) { return *this = *this % rhs; }
+
+    inline bool operator==(const color8_t &rhs) const { return rgb == rhs.rgb; }
+    inline bool operator!=(const color8_t &rhs) const { return rgb != rhs.rgb; }
+
+    inline uint8_t R() const { return ((C8R(rgb) >> 5) * 0xFF) / 0x7; }
+    inline uint8_t G() const { return ((C8G(rgb) >> 2) * 0xFF) / 0x7; }
+    inline uint8_t B() const { return ((C8B(rgb)) * 0xFF) / 0x3; }
+    inline uint8_t A() const { return 0xFF; }
+    inline uint8_t V() const { return (R() + G() + B()) / 3; }
+    inline uint8_t RGB8() const { return rgb; }
+    inline uint16_t RGB16() const { return ((((C8R(rgb) >> 5) * 0x1F) / 0x7) << 0xB) | 
+                                           ((((C8G(rgb) >> 2) * 0x3F) / 0x7) << 0x5) | 
+                                           ((C8B(rgb) * 0x1F) / 0x3); }
+    inline uint32_t RGBA32() const { return (R() << 24) | (G() << 16) | (B() << 8) | 0xFF;}
 };
 
 struct color16_t
@@ -223,6 +300,7 @@ struct color16_t
     template<typename COLOR>
     explicit inline color16_t(const COLOR &rhs) : rgb(rhs.RGB16()) { }
 
+    inline color16_t &operator=(const color16_t &rhs) = default;
     template<typename COLOR> inline color16_t &operator=(const COLOR &rhs) { rgb = rhs.RGB16(); return *this; }
     template<typename T> inline color16_t &operator+=(const T &rhs) { return *this = *this + rhs; }
     template<typename T> inline color16_t &operator*=(const T &rhs) { return *this = *this * rhs; }
@@ -236,6 +314,9 @@ struct color16_t
     inline uint8_t B() const { return  (C16B(rgb)         * 0xFF) / 0x1F; }
     inline uint8_t A() const { return 0xFF; }
     inline uint8_t V() const { return (R() + G() + B()) / 3; }
+    inline uint8_t RGB8() const { return ((((C16R(rgb) >> 0xB) * 0x7)/0x1F) << 5) |
+                                         ((((C16G(rgb) >> 0x5) * 0x7)/0x1F) << 2) |
+                                         (((C16B(rgb)) * 0x3)/0x1F); }
     inline uint16_t RGB16() const { return rgb; }
     inline uint32_t RGBA32() const { return (R() << 24) | (G() << 16) | (B() << 8) | 0xFF; }
 };
@@ -252,9 +333,12 @@ struct color16_alpha8_t
     color16_alpha8_t(const color16_t &val, const alpha8_t &alpha) : color(val), alpha(alpha) {}
     color16_alpha8_t(const color16_alpha8_t &rhs) : color(rhs.color), alpha(rhs.alpha) {}
 
+
+
     template<typename COLOR>
     explicit inline color16_alpha8_t(const COLOR &rhs) : color(rhs.RGB16()), alpha(rhs.A()) { }
 
+    inline color16_alpha8_t &operator=(const color16_alpha8_t &rhs) = default;
     template<typename T> inline color16_alpha8_t &operator+=(const T &rhs) { return *this = *this + rhs; }
     template<typename T> inline color16_alpha8_t &operator*=(const T &rhs) { return *this = *this * rhs; }
     template<typename T> inline color16_alpha8_t &operator%=(const T &rhs) { return *this = *this % rhs; }
@@ -267,6 +351,9 @@ struct color16_alpha8_t
     inline uint8_t B() const { return  (C16B(color.rgb)         * 0xFF) / 0x1F; }
     inline uint8_t A() const { return alpha.a; }
     inline uint8_t V() const { return (R() + G() + B()) / 3; }
+    inline uint8_t RGB8() const { return ((((C16R(color.rgb) >> 0xB) * 0x7)/0x1F) << 5) |
+                                         ((((C16G(color.rgb) >> 0x5) * 0x7)/0x1F) << 2) |
+                                         (((C16B(color.rgb)) * 0x3)/0x1F); }
     inline uint16_t RGB16() const { return color.rgb; }
     inline uint32_t RGBA32() const { return (R() << 24) | (G() << 16) | (B() << 8) | alpha.a; }
 };
@@ -283,6 +370,7 @@ struct color24_t
     template<typename COLOR>
     explicit inline color24_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()) { }
 
+    inline color24_t &operator=(const color24_t &rhs) = default;
     template<typename COLOR>
     inline color24_t &operator=(const COLOR &rhs) { r = rhs.R(); g = rhs.G(); b = rhs.B(); return *this;}
     template<typename T> inline color24_t &operator+=(const T &rhs) { return *this = *this + rhs; }
@@ -297,6 +385,9 @@ struct color24_t
     inline uint8_t B() const { return b; }
     inline uint8_t A() const { return 0xFF; }
     inline uint8_t V() const { return (R() + G() + B()) / 3; }
+    inline uint8_t RGB8() const { return (((r * 0x7)/0xFF) << 5) |
+                                         (((g * 0x7)/0xFF) << 2) |
+                                         ((b * 0x3)/0xFF); }
     inline uint16_t RGB16() const { return (((r * 0x1F) / 0xFF) << 0xB) | (((g * 0x3F) / 0xFF) << 0x5) | ((b * 0x1F) / 0xFF); }
     inline uint32_t RGBA32() const { return (r << 24) | (g << 16) | (b << 8) | 0xFF; }
 };
@@ -313,6 +404,7 @@ struct color32_t
     template<typename COLOR>
     explicit inline color32_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()), a(rhs.A()) { }
 
+    inline color32_t &operator=(const color32_t &rhs) = default;
     template<typename COLOR>
     inline color32_t &operator=(const COLOR &rhs) { r = rhs.R(); g = rhs.G(); b = rhs.B(); a = rhs.A(); return *this; }
     template<typename T> inline color32_t &operator+=(const T &rhs) { return *this = *this + rhs; }
@@ -327,6 +419,9 @@ struct color32_t
     inline uint8_t B() const { return b; }
     inline uint8_t A() const { return a; }
     inline uint8_t V() const { return (R() + G() + B()) / 3; }
+    inline uint8_t RGB8() const { return (((r * 0x7)/0xFF) << 5) |
+                                         (((g * 0x7)/0xFF) << 2) |
+                                         ((b * 0x3)/0xFF); }
     inline uint16_t RGB16() const { return (((r * 0x1FU) / 0xFFU) << 0x0BU) | (((g * 0x3FU) / 0xFFU) << 0x05U) | ((b * 0x1FU) / 0xFFU); }
     inline uint32_t RGBA32() const { return (r << 24U) | (g << 16U) | (b << 8U) | a; }
 };
@@ -342,6 +437,14 @@ inline alpha8_t         operator+(alpha8_t          lhs, const alpha8_t         
 inline value8_t         operator+(value8_t          lhs, const value8_t         &rhs)
 {
     lhs.v += rhs.v;
+    return lhs;
+}
+
+inline color8_t         operator+(color8_t          lhs, const color8_t         &rhs)
+{
+    lhs.rgb =   C8R(C8R(lhs.rgb) + C8R(rhs.rgb)) |
+                C8G(C8G(lhs.rgb) + C8G(rhs.rgb)) |
+                C8B(C8B(lhs.rgb) + C8B(rhs.rgb));
     return lhs;
 }
 
@@ -394,6 +497,14 @@ inline value8_t         operator*(value8_t          lhs, const float rhs)
     return lhs;
 }
 
+inline color8_t         operator*(color8_t          lhs, const float rhs)
+{
+    lhs.rgb =   C8R(static_cast<uint8_t>(C8R(lhs.rgb) * rhs)) |
+                C8G(static_cast<uint8_t>(C8G(lhs.rgb) * rhs)) |
+                C8B(static_cast<uint8_t>(C8B(lhs.rgb) * rhs));
+    return lhs;
+}
+
 inline color16_t        operator*(color16_t         lhs, const float rhs)
 {
     lhs.rgb =   C16R(static_cast<uint8_t>(C16R(lhs.rgb) * rhs)) |
@@ -437,6 +548,14 @@ inline alpha8_t         operator*(const float lhs, alpha8_t          rhs)
 inline value8_t         operator*(const float lhs, value8_t          rhs)
 {
     rhs.v *= lhs;
+    return rhs;
+}
+
+inline color8_t         operator*(const float lhs, color8_t         rhs)
+{
+    rhs.rgb =   C8R(static_cast<uint8_t>(C8R(rhs.rgb) * lhs)) |
+                C8G(static_cast<uint8_t>(C8G(rhs.rgb) * lhs)) |
+                C8B(static_cast<uint8_t>(C8B(rhs.rgb) * lhs));
     return rhs;
 }
 
@@ -489,6 +608,11 @@ inline color32_t        operator*(const alpha8_t  &lhs, const value8_t  &rhs)
     return {rhs.v, rhs.v, rhs.v, lhs.a};
 }
 
+inline color32_t operator*(const alpha8_t  &lhs, const color8_t &rhs)
+{
+    return {rhs.R(), rhs.G(), rhs.B(), lhs.a};
+}
+
 inline color16_alpha8_t operator*(const alpha8_t  &lhs, const color16_t &rhs)
 {
     return {rhs, lhs};
@@ -518,6 +642,15 @@ inline value8_t         operator*(      value8_t   lhs, const value8_t  &rhs)
     return lhs;
 }
 
+inline color8_t operator*(const value8_t &lhs, color8_t rhs)
+{
+    const uint8_t v = lhs.RGB8();
+    rhs.rgb = C8R((C8R(rhs.rgb) * (C8R(v) >> 5)) / 0x7U) |
+              C8G((C8G(rhs.rgb) * (C8G(v) >> 2)) / 0x7U) |
+              C8B((C8B(rhs.rgb) * (C8B(v) >> 0)) / 0x3U);
+    return rhs;
+}
+
 inline color16_t        operator*(const value8_t  &lhs,       color16_t  rhs)
 {
     const uint16_t v = lhs.RGB16();
@@ -543,6 +676,57 @@ inline color32_t        operator*(const value8_t  &lhs,       color32_t  rhs)
     return rhs;
 }
 
+// color8_t
+
+inline color32_t        operator*(const color8_t  &lhs, const alpha8_t  &rhs)
+{
+    color32_t ret(lhs.R(), lhs.G(), lhs.B(), 0xFFu);
+    ret.a = rhs.a;
+    return ret;
+}
+
+inline color8_t         operator*(      color8_t   lhs, const value8_t  &rhs)
+{
+    const uint8_t v = rhs.RGB8();
+    lhs.rgb =   C8R((C8R(lhs.rgb) * (C8R(v) >> 0x5)) / 0x7U) |
+                C8G((C8G(lhs.rgb) * (C8G(v) >> 0x2)) / 0x7U) |
+                C8B((C8B(lhs.rgb) * (C8B(v) >> 0x0)) / 0x3U);
+    return lhs;
+}
+
+inline color8_t         operator*(      color8_t   lhs, const color8_t  &rhs)
+{
+    lhs.rgb =   C8R((C8R(lhs.rgb) * (C8R(rhs.rgb) >> 0x5)) / 0x7U) |
+                C8G((C8G(lhs.rgb) * (C8G(rhs.rgb) >> 0x2)) / 0x7U) |
+                C8B((C8B(lhs.rgb) * (C8B(rhs.rgb) >> 0x0)) / 0x3U);
+    return lhs;
+}
+
+inline color16_t        operator*(const color8_t  &lhs,       color16_t  rhs)
+{
+    rhs.rgb =   C16R((C16R(rhs.rgb) * (C8R(rhs.rgb) >> 0x5)) / 0x1FU) |
+                C16G((C16G(rhs.rgb) * (C8G(rhs.rgb) >> 0x2)) / 0x3FU) |
+                C16B((C16B(rhs.rgb) * (C8B(rhs.rgb) >> 0x0)) / 0x1FU);
+    return rhs;
+}
+
+inline color24_t        operator*(const color8_t  &lhs,       color24_t  rhs)
+{
+    rhs.r = (rhs.r * lhs.R()) / 0xFFU;
+    rhs.g = (rhs.g * lhs.G()) / 0xFFU;
+    rhs.b = (rhs.b * lhs.B()) / 0xFFU;
+    return rhs;
+}
+
+inline color32_t        operator*(const color8_t  &lhs,       color32_t  rhs)
+{
+    rhs.r = (rhs.r * lhs.R()) / 0xFFU;
+    rhs.g = (rhs.g * lhs.G()) / 0xFFU;
+    rhs.b = (rhs.b * lhs.B()) / 0xFFU;
+    rhs.a = (rhs.a * rhs.a) / 0xFFU;
+    return rhs;
+}
+
 // color16_t
 
 inline color16_alpha8_t operator*(const color16_t &lhs, const alpha8_t  &rhs)
@@ -556,6 +740,14 @@ inline color16_t        operator*(      color16_t  lhs, const value8_t  &rhs)
     lhs.rgb =   C16R((C16R(lhs.rgb) * (C16R(v) >> 0xB)) / 0x1FU) |
                 C16G((C16G(lhs.rgb) * (C16G(v) >> 0x5)) / 0x3FU) |
                 C16B((C16B(lhs.rgb) * (C16B(v) >> 0x0)) / 0x1FU);
+    return lhs;
+}
+
+inline color16_t        operator*(      color16_t  lhs, const color8_t  &rhs)
+{
+    lhs.rgb =   C16R((C16R(lhs.rgb) * (C8R(rhs.rgb) >> 0x5)) / 0x1FU) |
+                C16G((C16G(lhs.rgb) * (C8G(rhs.rgb) >> 0x2)) / 0x3FU) |
+                C16B((C16B(lhs.rgb) * (C8B(rhs.rgb) >> 0x0)) / 0x1FU);
     return lhs;
 }
 
@@ -598,6 +790,14 @@ inline color24_t        operator*(      color24_t  lhs, const value8_t  &rhs)
     return lhs;
 }
 
+inline color24_t        operator*(      color24_t  lhs, const color8_t &rhs)
+{
+    lhs.r = (lhs.r * rhs.R()) / 0xFFU;
+    lhs.g = (lhs.g * rhs.G()) / 0xFFU;
+    lhs.b = (lhs.b * rhs.B()) / 0xFFU;
+    return lhs;
+}
+
 inline color24_t        operator*(      color24_t  lhs, const color16_t &rhs)
 {
     lhs.r = (lhs.r * rhs.R()) / 0xFFU;
@@ -635,6 +835,14 @@ inline color32_t        operator*(      color32_t  lhs, const value8_t  &rhs)
     lhs.r = (lhs.r * rhs.v) / 0xFFU;
     lhs.g = (lhs.g * rhs.v) / 0xFFU;
     lhs.b = (lhs.b * rhs.v) / 0xFFU;
+    return lhs;
+}
+
+inline color32_t        operator*(      color32_t  lhs, const color8_t &rhs)
+{
+    lhs.r = (lhs.r * rhs.R()) / 0xFFU;
+    lhs.g = (lhs.g * rhs.G()) / 0xFFU;
+    lhs.b = (lhs.b * rhs.B()) / 0xFFU;
     return lhs;
 }
 
@@ -684,6 +892,12 @@ inline color16_alpha8_t operator*(color16_alpha8_t lhs, const value8_t  &rhs)
     return lhs;
 }
 
+inline color16_alpha8_t operator*(color16_alpha8_t lhs, const color8_t &rhs)
+{
+    lhs.color = lhs.color * rhs;
+    return lhs;
+}
+
 inline color16_alpha8_t operator*(color16_alpha8_t lhs, const color16_t &rhs)
 {
     lhs.color = lhs.color * rhs;
@@ -709,6 +923,12 @@ inline color16_alpha8_t operator*(const alpha8_t  &lhs, color16_alpha8_t rhs)
 }
 
 inline color16_alpha8_t operator*(const value8_t  &lhs, color16_alpha8_t rhs)
+{
+    rhs.color = lhs * rhs.color;
+    return rhs;
+}
+
+inline color16_alpha8_t operator*(const color8_t &lhs, color16_alpha8_t rhs)
 {
     rhs.color = lhs * rhs.color;
     return rhs;
@@ -764,7 +984,8 @@ inline alpha8_t         operator%(const alpha8_t  &lhs,       alpha8_t   rhs)
     {
         rhs.a += (lhs.a * (0xFFU - rhs.a)) / 0xFFU;
     }
-    return lhs;
+    //! @todo checkme
+    return rhs;
 }
 
 inline value8_t         operator%(const alpha8_t  &lhs,       value8_t   rhs)
@@ -772,10 +993,17 @@ inline value8_t         operator%(const alpha8_t  &lhs,       value8_t   rhs)
     return rhs;
 }
 
+inline color8_t        operator%(const alpha8_t  &lhs,       color8_t  rhs)
+{
+    return rhs;
+}
+
+
 inline color16_t        operator%(const alpha8_t  &lhs,       color16_t  rhs)
 {
     return rhs;
 }
+
 
 inline color24_t        operator%(const alpha8_t  &lhs,       color24_t  rhs)
 {
@@ -826,6 +1054,11 @@ inline value8_t         operator%(const value8_t  &lhs,       value8_t   rhs)
     return rhs;
 }
 
+inline color8_t        operator%(const value8_t  &lhs,       color8_t  rhs)
+{
+    return rhs;
+}
+
 inline color16_t        operator%(const value8_t  &lhs,       color16_t  rhs)
 {
     return rhs;
@@ -855,6 +1088,54 @@ inline color32_t        operator%(const value8_t  &lhs,       color32_t  rhs)
     }
     return rhs;
 }
+// color8_t
+
+inline color8_t        operator%(      color8_t  lhs, const alpha8_t  &rhs)
+{
+    lhs.rgb =   C8R(C8R(lhs.rgb) + ((rhs.a * (C8RMASK - C8R(lhs.rgb))) / 0xFFU)) |
+                C8G(C8G(lhs.rgb) + ((rhs.a * (C8GMASK - C8G(lhs.rgb))) / 0xFFU)) |
+                C8B(C8B(lhs.rgb) + ((rhs.a * (C8BMASK - C8B(lhs.rgb))) / 0xFFU));
+    return lhs;
+}
+
+inline value8_t         operator%(const color8_t &lhs,       value8_t   rhs)
+{
+    return rhs;
+}
+
+inline color8_t        operator%(const color8_t &lhs,       color8_t  rhs)
+{
+    return rhs;
+}
+
+inline color16_t        operator%(const color8_t &lhs,       color16_t  rhs)
+{
+    return rhs;
+}
+
+inline color24_t        operator%(const color8_t &lhs,       color24_t  rhs)
+{
+    return rhs;
+}
+
+inline color32_t        operator%(const color8_t &lhs,       color32_t  rhs)
+{
+    if (rhs.a == 0xFFU)
+    {
+        return rhs;
+    }
+    else if (rhs.a == 0x00U)
+    {
+        return {lhs.R(), lhs.G(), lhs.B(), 0xFFU};
+    }
+    else
+    {
+        rhs.r = (((0xFFU - rhs.a) * lhs.R()) / 0xFFU) + ((rhs.r * rhs.a) / 0xFFU);
+        rhs.g = (((0xFFU - rhs.a) * lhs.G()) / 0xFFU) + ((rhs.g * rhs.a) / 0xFFU);
+        rhs.b = (((0xFFU - rhs.a) * lhs.B()) / 0xFFU) + ((rhs.b * rhs.a) / 0xFFU);
+    }
+    return rhs;
+}
 
 // color16_t
 
@@ -867,6 +1148,11 @@ inline color16_t        operator%(      color16_t  lhs, const alpha8_t  &rhs)
 }
 
 inline value8_t         operator%(const color16_t &lhs,       value8_t   rhs)
+{
+    return rhs;
+}
+
+inline color8_t        operator%(const color16_t &lhs,       color8_t  rhs)
 {
     return rhs;
 }
@@ -911,6 +1197,11 @@ inline color24_t        operator%(      color24_t  lhs, const alpha8_t  &rhs)
 }
 
 inline value8_t         operator%(const color24_t &lhs,       value8_t   rhs)
+{
+    return rhs;
+}
+
+inline color8_t         operator%(const color24_t &lhs,       color8_t   rhs)
 {
     return rhs;
 }
@@ -978,6 +1269,11 @@ inline color32_t        operator%(      color32_t  lhs, const alpha8_t  &rhs)
 }
 
 inline value8_t         operator%(const color32_t &lhs,       value8_t   rhs)
+{
+    return rhs;
+}
+
+inline color8_t        operator%(const color32_t &lhs,       color8_t  rhs)
 {
     return rhs;
 }
@@ -1064,6 +1360,11 @@ inline color16_alpha8_t operator%(color16_alpha8_t lhs, const alpha8_t  &rhs)
 }
 
 inline value8_t         operator%(const color16_alpha8_t &lhs, value8_t  rhs)
+{
+    return rhs;
+}
+
+inline color8_t        operator%(const color16_alpha8_t &lhs, color8_t rhs)
 {
     return rhs;
 }
@@ -1233,5 +1534,13 @@ inline color32_t        operator%(      color32_t  lhs, const color16_alpha8_t &
 #undef C16RMASK
 #undef C16GMASK
 #undef C16BMASK
+
+#undef C8R
+#undef C8G
+#undef C8B
+
+#undef C8RMASK
+#undef C8GMASK
+#undef C8BMASK
 
 #endif // SOFTRASTER_COLOR_H

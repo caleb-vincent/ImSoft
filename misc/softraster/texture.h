@@ -4,7 +4,7 @@
 #include "defines.h"
 #include "color.h"
 
-enum class texture_type_t { NONE = 0, ALPHA8, VALUE8, COLOR16, COLOR24, COLOR32 };
+enum class texture_type_t { NONE = 0, ALPHA8, VALUE8, COLOR8, COLOR16, COLOR24, COLOR32 };
 
 #if defined(__cplusplus) && __cplusplus >= 201103L
 #   define INLINE_CONSTEXPR constexpr
@@ -15,6 +15,7 @@ enum class texture_type_t { NONE = 0, ALPHA8, VALUE8, COLOR16, COLOR24, COLOR32 
 template<typename T> INLINE_CONSTEXPR texture_type_t TextureType() { return texture_type_t::NONE; }
 template<> INLINE_CONSTEXPR texture_type_t TextureType<alpha8_t>() { return texture_type_t::ALPHA8; }
 template<> INLINE_CONSTEXPR texture_type_t TextureType<value8_t>() { return texture_type_t::VALUE8; }
+template<> INLINE_CONSTEXPR texture_type_t TextureType<color8_t>() { return texture_type_t::COLOR8; }
 template<> INLINE_CONSTEXPR texture_type_t TextureType<color16_t>() { return texture_type_t::COLOR16; }
 template<> INLINE_CONSTEXPR texture_type_t TextureType<color24_t>() { return texture_type_t::COLOR24; }
 template<> INLINE_CONSTEXPR texture_type_t TextureType<color32_t>() { return texture_type_t::COLOR32; }
@@ -140,6 +141,7 @@ COLOR texture_t<COLOR>::bad;
 
 using texture_alpha8_t = texture_t<alpha8_t>;
 using texture_value8_t = texture_t<value8_t>;
+using texture_color8_t = texture_t<color8_t>;
 using texture_color16_t = texture_t<color16_t>;
 using texture_color24_t = texture_t<color24_t>;
 using texture_color32_t = texture_t<color32_t>;

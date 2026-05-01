@@ -173,6 +173,10 @@ void renderQuad(
         renderQuadCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, quad, alphaBlend);
         break;
 
+    case texture_type_t::COLOR8:
+        renderQuadCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, quad, alphaBlend);
+        break;
+
     case texture_type_t::COLOR16:
         renderQuadCore(screen, *reinterpret_cast<const texture_color16_t*>(tex), clip, quad, alphaBlend);
         break;
@@ -346,6 +350,10 @@ void renderTri(
 
     case texture_type_t::VALUE8:
         renderTriCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
+        break;
+
+    case texture_type_t::COLOR8:
+        renderTriCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, rY, rX1, rX2, bary, alphaBlend);
         break;
 
     case texture_type_t::COLOR16:
