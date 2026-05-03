@@ -7,9 +7,8 @@
 #include "texture.h"
 #include "barycentric.h"
 
-template<typename POS, typename SCREEN, typename TEXTURE, typename COLOR>
+template<typename POS, typename TEXTURE, typename COLOR, typename Callbacks>
 void renderQuadCore(
-    texture_t<SCREEN>               &screen,
     const texture_t<TEXTURE>        &tex,
     const clip_t<POS>               &clip,
     const rectangle_t<POS, COLOR>   &quad
@@ -60,16 +59,17 @@ void renderQuadCore(
             {
                 for (POS x = rx.min; x < rx.max; ++x)
                 {
-                    auto const c{ quad.p1.c * tex.at(x + u, y + v) };
-                    if(c.A() > 0)
+                    auto const ct{ quad.p1.c * tex.at(x + u, y + v) };
+                    if(ct.A() > 0)
                     {
-                        if(c.A() == 0xFFu)
+                        if(ct.A() == 0xFFu)
                         {
-                            screen.at(x, y) = c;
+                            Callbacks::setPixel(x, y, COLOR{ ct });
                         }
                         else
                         {
-                            screen.at(x, y) %= c;
+                            COLOR cs{ Callbacks::getPixel(x, y) };
+                            Callbacks::setPixel(x, y, COLOR{cs % ct});
                         }
                     }
                 }
@@ -85,16 +85,17 @@ void renderQuadCore(
                 POS x = rx.min;
                 while (x < rx.max)
                 {
-                    auto const c{ quad.p1.c * tex.at(u, v) };
-                    if(c.A() > 0)
+                    auto const ct{ quad.p1.c * tex.at(u, v) };
+                    if(ct.A() > 0)
                     {
-                        if(c.A() == 0xFFu)
+                        if(ct.A() == 0xFFu)
                         {
-                            screen.at(x, y) = c;
+                            Callbacks::setPixel(x, y, COLOR{ ct });
                         }
                         else
                         {
-                            screen.at(x, y) %= c;
+                            COLOR const cs{ Callbacks::getPixel(x, y) };
+                            Callbacks::setPixel(x, y, COLOR{ cs % ct });
                         }
                     }
                     ++x;
@@ -107,9 +108,8 @@ void renderQuadCore(
     }
 }
 
-template<typename POS, typename SCREEN, typename COLOR>
+template<typename POS, typename COLOR, typename Callbacks>
 void renderQuadCore(
-    texture_t<SCREEN>               &screen,
     const clip_t<POS>               &clip,
     const rectangle_t<POS, COLOR>   &quad
 )
@@ -132,20 +132,20 @@ void renderQuadCore(
             {
                 if(alpha == 0xFFu)
                 {
-                    screen.at(x, y) = quad.p1.c;
+                    Callbacks::setPixel(x, y, quad.p1.c);
                 }
                 else
                 {
-                    screen.at(x, y) %= quad.p1.c;
+                    COLOR const cs{ Callbacks::getPixel(x, y) };
+                    Callbacks::setPixel(x, y, cs % quad.p1.c);
                 }
             }
         }
     }
 }
 
-template<typename POS, typename SCREEN, typename COLOR>
+template<typename POS, typename COLOR, typename Callbacks>
 void renderQuad(
-    texture_t<SCREEN>               &screen,
     const texture_base_t            *tex,
     const clip_t<POS>               &clip,
     const rectangle_t<POS, COLOR>   &quad
@@ -154,38 +154,37 @@ void renderQuad(
     switch (tex == nullptr ? texture_type_t::NONE : tex->type)
     {
     case texture_type_t::ALPHA8:
-        renderQuadCore(screen, *reinterpret_cast<const texture_alpha8_t*>(tex), clip, quad);
+        renderQuadCore<POS, alpha8_t, COLOR, Callbacks>(*reinterpret_cast<const texture_alpha8_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::VALUE8:
-        renderQuadCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, quad);
+        renderQuadCore<POS, value8_t, COLOR, Callbacks>(*reinterpret_cast<const texture_value8_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR8:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, quad);
+        renderQuadCore<POS, color8_t, COLOR, Callbacks>(*reinterpret_cast<const texture_color8_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR16:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color16_t*>(tex), clip, quad);
+        renderQuadCore<POS, color16_t, COLOR, Callbacks>(*reinterpret_cast<const texture_color16_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR24:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color24_t*>(tex), clip, quad);
+        renderQuadCore<POS, color24_t, COLOR, Callbacks>(*reinterpret_cast<const texture_color24_t*>(tex), clip, quad);
         break;
 
     case texture_type_t::COLOR32:
-        renderQuadCore(screen, *reinterpret_cast<const texture_color32_t*>(tex), clip, quad);
+        renderQuadCore<POS, color32_t, COLOR, Callbacks>(*reinterpret_cast<const texture_color32_t*>(tex), clip, quad);
         break;
 
     default:
-        renderQuadCore(screen, clip, quad);
+        renderQuadCore<POS, COLOR, Callbacks>(clip, quad);
         break;
     }
 }
 
-template<typename POS, typename SCREEN, typename TEXTURE, typename COLOR>
+template<typename POS, typename COLOR, typename TEXTURE, typename Callbacks>
 void renderTriCore(
-    texture_t<SCREEN>           &screen,
     const texture_t<TEXTURE>    &tex,
     const clip_t<POS>           &clip,
     const range_t<POS>          &rY,
@@ -209,16 +208,18 @@ void renderTriCore(
                 barycentricUV(p, bary);
                 POS u = (POS)((p.u * tex.w) + 0.5f) % tex.w;
                 POS v = (POS)((p.v * tex.h) + 0.5f) % tex.h;
-                auto const c{ bary.a.c * tex.at(u, v) };
-                if(c.A() > 0)
+                auto const c1{ bary.a.c * tex.at(u, v) };
+                if(c1.A() > 0)
                 {
-                    if(c.A() == 0xFFu)
+                    if(c1.A() == 0xFFu)
                     {
-                        screen.at(x, y) = p.c;
+                        
+                        Callbacks::setPixel(x, y, c1);
                     }
                     else
                     {
-                        screen.at(x, y) %= c;
+                        COLOR const c2(Callbacks::getPixel(x,y));
+                        Callbacks::setPixel(x, y, c2 % c1);
                     }
                 }
             }
@@ -226,9 +227,8 @@ void renderTriCore(
     }
 }
 
-template<typename POS, typename SCREEN, typename COLOR>
+template<typename POS, typename COLOR, typename Callbacks>
 void renderTriCore(
-    texture_t<SCREEN>           &screen,
     const clip_t<POS>           &clip,
     const range_t<POS>          &rY,
     const range_t<POS>          &rX1,
@@ -254,11 +254,12 @@ void renderTriCore(
                     barycentricCol(p, bary);
                     if(alpha == 0xFFu)
                     {
-                        screen.at(x, y) = p.c;
+                        Callbacks::setPixel(x, y, p.c);
                     }
                     else
                     {
-                        screen.at(x, y) %= p.c;
+                        COLOR const c2(Callbacks::getPixel(x, y));
+                        Callbacks::setPixel(x, y, c2 % p.c);
                     }
                 }
             }
@@ -275,11 +276,13 @@ void renderTriCore(
                 {
                     if(alpha == 0xFFu)
                     {
-                        screen.at(x, y) = bary.a.c;
+                        Callbacks::setPixel(x, y, bary.a.c);
                     }
                     else
                     {
-                        screen.at(x, y) %= bary.a.c;
+                        COLOR c(Callbacks::getPixel(x, y));
+                        c %= bary.a.c;
+                        Callbacks::setPixel(x, y, c);
                     }
                 }
             }
@@ -287,9 +290,8 @@ void renderTriCore(
     }
 }
 
-template<typename POS, typename SCREEN, typename COLOR>
+template<typename POS, typename COLOR, typename Callbacks>
 void renderTri(
-    texture_t<SCREEN>           &screen,
     const texture_base_t        *tex,
     const clip_t<POS>           &clip,
     const range_t<POS>          &rY,
@@ -302,38 +304,37 @@ void renderTri(
     switch (tex == nullptr ? texture_type_t::NONE : tex->type)
     {
     case texture_type_t::ALPHA8:
-        renderTriCore(screen, *reinterpret_cast<const texture_alpha8_t*>(tex), clip, rY, rX1, rX2, bary);
+        renderTriCore<POS, COLOR, alpha8_t, Callbacks>(*reinterpret_cast<const texture_alpha8_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::VALUE8:
-        renderTriCore(screen, *reinterpret_cast<const texture_value8_t*>(tex), clip, rY, rX1, rX2, bary);
+        renderTriCore<POS, COLOR, value8_t, Callbacks>(*reinterpret_cast<const texture_value8_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR8:
-        renderTriCore(screen, *reinterpret_cast<const texture_color8_t*>(tex), clip, rY, rX1, rX2, bary);
+        renderTriCore<POS, COLOR, color8_t, Callbacks>(*reinterpret_cast<const texture_color8_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR16:
-        renderTriCore(screen, *reinterpret_cast<const texture_color16_t*>(tex), clip, rY, rX1, rX2, bary);
+        renderTriCore<POS, COLOR, color16_t, Callbacks>(*reinterpret_cast<const texture_color16_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR24:
-        renderTriCore(screen, *reinterpret_cast<const texture_color24_t*>(tex), clip, rY, rX1, rX2, bary);
+        renderTriCore<POS, COLOR, color24_t, Callbacks>(*reinterpret_cast<const texture_color24_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     case texture_type_t::COLOR32:
-        renderTriCore(screen, *reinterpret_cast<const texture_color32_t*>(tex), clip, rY, rX1, rX2, bary);
+        renderTriCore<POS, COLOR, color32_t, Callbacks>(*reinterpret_cast<const texture_color32_t*>(tex), clip, rY, rX1, rX2, bary);
         break;
 
     default:
-        renderTriCore(screen, clip, rY, rX1, rX2, bary, uvBlend);
+        renderTriCore<POS, COLOR, Callbacks>(clip, rY, rX1, rX2, bary, uvBlend);
         break;
     }
 }
 
-template<typename POS, typename SCREEN, typename COLOR>
+template<typename POS, typename COLOR, typename Callbacks>
 void renderTri(
-    texture_t<SCREEN>       &screen,
     const texture_base_t    *tex,
     const clip_t<POS>       &clip,
     triangle_t<POS, COLOR>  &tri,
@@ -358,7 +359,7 @@ void renderTri(
 
             if (tri.p1.y < clip.x.min || tri.p1.y > clip.x.max) return;
 
-            renderTri(screen, tex, clip,
+            renderTri<POS, COLOR, Callbacks>(tex, clip,
                 { tri.p1.y, tri.p1.y + 1 },
                 { tri.p1.x, tri.p3.x },
                 { tri.p1.x, tri.p3.x },
@@ -370,7 +371,7 @@ void renderTri(
         {
             if (tri.p2.x > tri.p3.x) swap(&(tri.p2), &(tri.p3));
 
-            renderTri(screen, tex, clip,
+            renderTri<POS, COLOR, Callbacks>(tex, clip,
                 { tri.p1.y, tri.p3.y },
                 { tri.p1.x, tri.p1.x },
                 { tri.p2.x, tri.p3.x },
@@ -383,7 +384,7 @@ void renderTri(
     {
         if (tri.p1.x > tri.p2.x) swap(&(tri.p1), &(tri.p2));
 
-        renderTri(screen, tex, clip,
+        renderTri<POS, COLOR, Callbacks>(tex, clip,
             { tri.p1.y, tri.p3.y },
             { tri.p1.x, tri.p2.x },
             { tri.p3.x, tri.p3.x },
@@ -401,7 +402,7 @@ void renderTri(
 
         if (tri.p2.x > p4.x) swap(&(tri.p2), &p4);
 
-        renderTri(screen, tex, clip,
+        renderTri<POS, COLOR, Callbacks>(tex, clip,
             { tri.p1.y, tri.p2.y },
             { tri.p1.x, tri.p1.x },
             { tri.p3.x, p4.x },
@@ -409,7 +410,7 @@ void renderTri(
             uvBlend
         );
 
-        renderTri(screen, tex, clip,
+        renderTri<POS, COLOR, Callbacks>(tex, clip,
             { tri.p2.y, tri.p3.y },
             { tri.p2.x, p4.x },
             { tri.p3.x, tri.p3.x },
@@ -419,9 +420,8 @@ void renderTri(
     }
 }
 
-template<typename POS, typename SCREEN>
+template<typename POS, typename Color_t, typename Callbacks>
 void renderCommand(
-    texture_t<SCREEN>       &screen,
     const texture_base_t    *texture,
     const ImDrawVert        *vtx_buffer,
     const ImDrawIdx         *idx_buffer,
@@ -431,11 +431,11 @@ void renderCommand(
     const clip_t<POS> clip = {
         {
             inl_max((POS)pcmd.ClipRect.x, (POS)0),
-            inl_max((POS)pcmd.ClipRect.z, (POS)screen.w)
+            inl_max((POS)pcmd.ClipRect.z, Callbacks::width())
         },
         {
             inl_min((POS)pcmd.ClipRect.y, (POS)0),
-            inl_min((POS)pcmd.ClipRect.w, (POS)screen.h)
+            inl_min((POS)pcmd.ClipRect.w, Callbacks::height())
         }
     };
 
@@ -504,7 +504,7 @@ void renderCommand(
 
             if (isRect)
             {
-                rectangle_t<POS, SCREEN> quad;
+                rectangle_t<POS, Color_t> quad;
                 quad.p1.x = tlpos.x;
                 quad.p1.y = tlpos.y;
                 quad.p2.x = brpos.x;
@@ -523,14 +523,14 @@ void renderCommand(
 
                 const bool noUV = (quad.p1.u == quad.p2.u) && (quad.p1.v == quad.p2.v);
 
-                renderQuad(screen, noUV ? nullptr : texture, clip, quad);
+                renderQuad<POS, Color_t, Callbacks>(noUV ? nullptr : texture, clip, quad);
 
                 i += 3;
                 continue;
             }
         }
 
-        triangle_t<POS, SCREEN> tri;
+        triangle_t<POS, Color_t> tri;
         // triangle_t<POS, color32_t> tri;
         tri.p1.x = verts[0]->pos.x;
         tri.p1.y = verts[0]->pos.y;
@@ -569,12 +569,12 @@ void renderCommand(
                           (tri.p1.v == tri.p2.v) && (tri.p1.v == tri.p3.v);
         const bool flatCol = noUV || ((tri.p1.c == tri.p2.c) && (tri.p1.c == tri.p3.c));
 
-        renderTri(screen, noUV ? nullptr : texture, clip, tri, !flatCol);
+        renderTri<POS, Color_t, Callbacks>(noUV ? nullptr : texture, clip, tri, !flatCol);
     }
 }
 
-template<typename POS, typename SCREEN>
-void renderDrawLists(ImDrawData* drawData, texture_t<SCREEN> &screen)
+template<typename POS, typename Color_t, typename Callbacks>
+void renderDrawLists(ImDrawData* drawData)
 {
     ImGuiIO& io = ImGui::GetIO();
     int fbWidth = (int)(io.DisplaySize.x * io.DisplayFramebufferScale.x);
@@ -598,8 +598,7 @@ void renderDrawLists(ImDrawData* drawData, texture_t<SCREEN> &screen)
             }
             else
             {
-                renderCommand<POS>(
-                    screen,
+                renderCommand<POS, Color_t, Callbacks>(
                     reinterpret_cast<const texture_base_t*>(pcmd.TextureId),
                     vtx_buffer,
                     idx_buffer,

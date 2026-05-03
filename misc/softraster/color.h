@@ -200,7 +200,7 @@ struct alpha8_t
     constexpr alpha8_t(const alpha8_t &rhs) : a(rhs.a) {}
 
     template<typename COLOR>
-    INLINE_CONSTEXPR explicit alpha8_t(const COLOR &rhs) : a(rhs.A()) { }
+    INLINE_CONSTEXPR alpha8_t(const COLOR &rhs) : a(rhs.A()) { }
 
     INLINE_CONSTEXPR alpha8_t &operator=(const alpha8_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR alpha8_t &operator=(const COLOR &rhs) { a = rhs.A(); return *this; }
@@ -232,7 +232,7 @@ struct value8_t
     constexpr value8_t(const value8_t &rhs) : v(rhs.v) {}
 
     template<typename COLOR>
-    INLINE_CONSTEXPR explicit value8_t(const COLOR &rhs) : v(rhs.V()) { }
+    INLINE_CONSTEXPR value8_t(const COLOR &rhs) : v(rhs.V()) { }
 
     INLINE_CONSTEXPR value8_t &operator=(const value8_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR value8_t &operator=(const COLOR &rhs) { v = rhs.V(); return *this; }
@@ -264,7 +264,7 @@ struct color8_t
     constexpr color8_t(const color8_t &rhs) : rgb(rhs.rgb) {}
 
     template<typename COLOR>
-    INLINE_CONSTEXPR explicit color8_t(const COLOR &rhs) : rgb(rhs.RGB8()) { }
+    INLINE_CONSTEXPR color8_t(const COLOR &rhs) : rgb(rhs.RGB8()) { }
 
     INLINE_CONSTEXPR color8_t &operator=(const color8_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR color8_t &operator=(const COLOR &rhs) { rgb = rhs.RGB8(); return *this; }
@@ -298,7 +298,7 @@ struct color16_t
     constexpr color16_t(const color16_t &rhs) : rgb(rhs.rgb) {}
 
     template<typename COLOR>
-    INLINE_CONSTEXPR explicit color16_t(const COLOR &rhs) : rgb(rhs.RGB16()) { }
+    INLINE_CONSTEXPR color16_t(const COLOR &rhs) : rgb(rhs.RGB16()) { }
 
     INLINE_CONSTEXPR color16_t &operator=(const color16_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR color16_t &operator=(const COLOR &rhs) { rgb = rhs.RGB16(); return *this; }
@@ -336,7 +336,7 @@ struct color16_alpha8_t
 
 
     template<typename COLOR>
-    constexpr explicit inline color16_alpha8_t(const COLOR &rhs) : color(rhs.RGB16()), alpha(rhs.A()) { }
+    INLINE_CONSTEXPR color16_alpha8_t(const COLOR &rhs) : color(rhs.RGB16()), alpha(rhs.A()) { }
 
     INLINE_CONSTEXPR color16_alpha8_t &operator=(const color16_alpha8_t &rhs) = default;
     template<typename T> INLINE_CONSTEXPR color16_alpha8_t &operator+=(const T &rhs) { return *this = *this + rhs; }
@@ -368,7 +368,7 @@ struct color24_t
     constexpr color24_t(const color24_t &rhs) : r(rhs.r), g(rhs.g), b(rhs.b) {}
 
     template<typename COLOR>
-    INLINE_CONSTEXPR explicit color24_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()) { }
+    INLINE_CONSTEXPR color24_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()) { }
 
     INLINE_CONSTEXPR color24_t &operator=(const color24_t &rhs) = default;
     template<typename COLOR>
@@ -402,7 +402,7 @@ struct color32_t
     constexpr color32_t(const color32_t &rhs) : r(rhs.r), g(rhs.g), b(rhs.b), a(rhs.a) {}
 
     template<typename COLOR>
-    INLINE_CONSTEXPR explicit color32_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()), a(rhs.A()) { }
+    INLINE_CONSTEXPR color32_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()), a(rhs.A()) { }
 
     INLINE_CONSTEXPR color32_t &operator=(const color32_t &rhs) = default;
     template<typename COLOR>
