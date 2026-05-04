@@ -2,36 +2,13 @@
 #define IMGUI_IMPL_SOFTRASTER_H
 
 #include "../imgui.h"
-
-// template<typename Position_t, typename Color_t>
-// using SetPixelCallback_t = void(*)(Position_t const& x, Position_t const& y, const Color_t& c);
-
-// template<typename Position_t, typename Color_t>
-// using GetPixelCallback_t = Color_t(*)(Position_t const& x, Position_t const& y);
-
-// template<typename Position_t>
-// using GetWidthCallback_t = Position_t(*)();
-
-// template<typename Position_t>
-// using GetHeightCallback_t = Position_t(*)();
-
-// using BeginFrameCallback_t =void(*)();
-// using EndFrameCallback_t =void(*)();
-
-// template<typename Position_t, typename Color_t>
-// struct SoftRasterCallbacks
-// {
-//     SetPixelCallback_t<Position_t, Color_t> setPixel = nullptr;
-//     GetPixelCallback_t<Position_t, Color_t> getPixel = nullptr;
-//     GetWidthCallback_t<Position_t> width = nullptr;
-//     GetHeightCallback_t<Position_t> height = nullptr;
-//     BeginFrameCallback_t begin = nullptr;
-//     EndFrameCallback_t end = nullptr;
-// };
-
-
 #include "../misc/softraster/softraster.h"
 
+
+//! Position_t is the type used for screen coordinates
+//! Color_t is the type used for internal raster color representation
+//!   DearImGui uses 32-bit RGBA for colors, but different types can be used for time/memory savings during rasterization
+//! CallBackImplementation ia the class providing the static callback methods (these methods need not use the same color representation as Color_t)
 template<typename Position_t, typename Color_t, typename CallBackImplementation>
 class ImGui_ImplSoftraster
 {
@@ -46,9 +23,7 @@ public:
 
   void RenderDrawData(ImDrawData* draw_data)
   {
-    CallBackImplementation::begin();
-    renderDrawLists<Position_t, Color_t, CallBackImplementation>(draw_data);
-    CallBackImplementation::end();
+    renderDrawLists<CallBackImplementation, Position_t, Color_t>(draw_data);
   }
 };
 

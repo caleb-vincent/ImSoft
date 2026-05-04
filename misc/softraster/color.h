@@ -194,13 +194,13 @@ struct alpha8_t
     uint8_t a;
 
     constexpr alpha8_t() = default;
-    constexpr alpha8_t(const uint8_t alpha) : a(alpha) {}
-    constexpr alpha8_t(const signed int alpha) : a(alpha) {}
-    constexpr alpha8_t(const unsigned int alpha) : a(alpha) {}
-    constexpr alpha8_t(const alpha8_t &rhs) : a(rhs.a) {}
+    constexpr alpha8_t(const alpha8_t &rhs) = default;
 
-    template<typename COLOR>
-    INLINE_CONSTEXPR alpha8_t(const COLOR &rhs) : a(rhs.A()) { }
+    template<typename Value_t, typename std::enable_if<std::is_integral<Value_t>::value>::type* = nullptr>
+    constexpr alpha8_t( Value_t const& value) : a(value) {}
+
+    template<typename COLOR, typename std::enable_if<!std::is_integral<COLOR>::value>::type* = nullptr>
+    constexpr alpha8_t(const COLOR &rhs) : a(rhs.A()) { }
 
     INLINE_CONSTEXPR alpha8_t &operator=(const alpha8_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR alpha8_t &operator=(const COLOR &rhs) { a = rhs.A(); return *this; }
@@ -226,13 +226,13 @@ struct value8_t
     uint8_t v;
 
     constexpr value8_t() = default;
-    constexpr value8_t(const uint8_t value) : v(value) {}
-    constexpr value8_t(const signed int value) : v(value) {}
-    constexpr value8_t(const unsigned int value) : v(value) {}
-    constexpr value8_t(const value8_t &rhs) : v(rhs.v) {}
+    constexpr value8_t(const value8_t &rhs) = default;
+    
+    template<typename Value_t, typename std::enable_if<std::is_integral<Value_t>::value>::type* = nullptr>
+    constexpr value8_t( Value_t const& value) : v(value) {}
 
-    template<typename COLOR>
-    INLINE_CONSTEXPR value8_t(const COLOR &rhs) : v(rhs.V()) { }
+    template<typename COLOR, typename std::enable_if<!std::is_integral<COLOR>::value>::type* = nullptr>
+    constexpr value8_t(const COLOR &rhs) : v(rhs.V()) { }
 
     INLINE_CONSTEXPR value8_t &operator=(const value8_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR value8_t &operator=(const COLOR &rhs) { v = rhs.V(); return *this; }
@@ -258,13 +258,13 @@ struct color8_t
     uint8_t rgb = 0x00u;
 
     constexpr color8_t() = default;
-    constexpr color8_t(const uint8_t value) : rgb(value) {}
-    constexpr color8_t(const signed int value) : rgb(value) {}
-    constexpr color8_t(const unsigned int value) : rgb(value) {}
-    constexpr color8_t(const color8_t &rhs) : rgb(rhs.rgb) {}
+    constexpr color8_t(const color8_t &rhs) = default;
 
-    template<typename COLOR>
-    INLINE_CONSTEXPR color8_t(const COLOR &rhs) : rgb(rhs.RGB8()) { }
+    template<typename Value_t, typename std::enable_if<std::is_integral<Value_t>::value>::type* = nullptr>
+    constexpr color8_t( Value_t const& value) : rgb(value) {}
+
+    template<typename COLOR, typename std::enable_if<!std::is_integral<COLOR>::value>::type* = nullptr>
+    constexpr color8_t(const COLOR &rhs) : rgb(rhs.RGB8()) { }
 
     INLINE_CONSTEXPR color8_t &operator=(const color8_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR color8_t &operator=(const COLOR &rhs) { rgb = rhs.RGB8(); return *this; }
@@ -292,13 +292,13 @@ struct color16_t
     uint16_t rgb;
 
     constexpr color16_t() = default;
-    constexpr color16_t(const uint16_t val) : rgb(val) {}
-    constexpr color16_t(const signed int val) : rgb(val) {}
-    constexpr color16_t(const unsigned int val) : rgb(val) {}
-    constexpr color16_t(const color16_t &rhs) : rgb(rhs.rgb) {}
+    constexpr color16_t(const color16_t &rhs) = default;
 
-    template<typename COLOR>
-    INLINE_CONSTEXPR color16_t(const COLOR &rhs) : rgb(rhs.RGB16()) { }
+    template<typename Value_t, typename std::enable_if<std::is_integral<Value_t>::value>::type* = nullptr>
+    constexpr color16_t( Value_t const& value) : rgb(value) {}
+
+    template<typename COLOR, typename std::enable_if<!std::is_integral<COLOR>::value>::type* = nullptr>
+    constexpr color16_t(const COLOR &rhs) : rgb(rhs.RGB16()) { }
 
     INLINE_CONSTEXPR color16_t &operator=(const color16_t &rhs) = default;
     template<typename COLOR> INLINE_CONSTEXPR color16_t &operator=(const COLOR &rhs) { rgb = rhs.RGB16(); return *this; }
@@ -315,7 +315,7 @@ struct color16_t
     INLINE_CONSTEXPR uint8_t A() const { return 0xFF; }
     INLINE_CONSTEXPR uint8_t V() const { return (R() + G() + B()) / 3; }
     INLINE_CONSTEXPR uint8_t RGB8() const { return ((((C16R(rgb) >> 0xB) * 0x7)/0x1F) << 5) |
-                                                   ((((C16G(rgb) >> 0x5) * 0x7)/0x1F) << 2) |
+                                                   ((((C16G(rgb) >> 0x5) * 0x7)/0x3F) << 2) |
                                                    (((C16B(rgb)) * 0x3)/0x1F); }
     INLINE_CONSTEXPR uint16_t RGB16() const { return rgb; }
     INLINE_CONSTEXPR uint32_t RGBA32() const { return (R() << 24) | (G() << 16) | (B() << 8) | 0xFF; }
@@ -327,16 +327,16 @@ struct color16_alpha8_t
     alpha8_t alpha;
 
     constexpr color16_alpha8_t() = default;
-    constexpr color16_alpha8_t(const uint16_t val, const uint8_t alpha) : color(val), alpha(alpha) {}
-    constexpr color16_alpha8_t(const signed int val, const signed int alpha) : color(val), alpha(alpha) {}
-    constexpr color16_alpha8_t(const unsigned int val, const unsigned int alpha) : color(val), alpha(alpha) {}
+    constexpr color16_alpha8_t(const color16_alpha8_t &rhs) = default;
+
+    template<typename ColorValue_t, typename AlphaValue_t, typename std::enable_if<std::is_integral<ColorValue_t>::value>::type* = nullptr,
+                                                           typename std::enable_if<std::is_integral<AlphaValue_t>::value>::type* = nullptr>
+    constexpr color16_alpha8_t(ColorValue_t const& val, AlphaValue_t const& alpha) : color(val), alpha(alpha) {}
+
     constexpr color16_alpha8_t(const color16_t &val, const alpha8_t &alpha) : color(val), alpha(alpha) {}
-    constexpr color16_alpha8_t(const color16_alpha8_t &rhs) : color(rhs.color), alpha(rhs.alpha) {}
 
-
-
-    template<typename COLOR>
-    INLINE_CONSTEXPR color16_alpha8_t(const COLOR &rhs) : color(rhs.RGB16()), alpha(rhs.A()) { }
+    template<typename COLOR, typename std::enable_if<!std::is_integral<COLOR>::value>::type* = nullptr>
+    constexpr color16_alpha8_t(const COLOR &rhs) : color(rhs.RGB16()), alpha(rhs.A()) { }
 
     INLINE_CONSTEXPR color16_alpha8_t &operator=(const color16_alpha8_t &rhs) = default;
     template<typename T> INLINE_CONSTEXPR color16_alpha8_t &operator+=(const T &rhs) { return *this = *this + rhs; }
@@ -352,7 +352,7 @@ struct color16_alpha8_t
     INLINE_CONSTEXPR uint8_t A() const { return alpha.a; }
     INLINE_CONSTEXPR uint8_t V() const { return (R() + G() + B()) / 3; }
     INLINE_CONSTEXPR uint8_t RGB8() const { return ((((C16R(color.rgb) >> 0xB) * 0x7)/0x1F) << 5) |
-                                                   ((((C16G(color.rgb) >> 0x5) * 0x7)/0x1F) << 2) |
+                                                   ((((C16G(color.rgb) >> 0x5) * 0x7)/0x3F) << 2) |
                                                    (((C16B(color.rgb)) * 0x3)/0x1F); }
     INLINE_CONSTEXPR uint16_t RGB16() const { return color.rgb; }
     INLINE_CONSTEXPR uint32_t RGBA32() const { return (R() << 24) | (G() << 16) | (B() << 8) | alpha.a; }
@@ -363,12 +363,17 @@ struct color24_t
     uint8_t r, g, b;
 
     constexpr color24_t() = default;
-    constexpr color24_t(const uint8_t valR, const uint8_t valG, const uint8_t valB)
+    constexpr color24_t(const color24_t &color24_trhs) = default;
+
+    template<typename RValue_t, typename GValue_t, typename BValue_t,
+                typename std::enable_if<std::is_integral<RValue_t>::value>::type* = nullptr,
+                typename std::enable_if<std::is_integral<GValue_t>::value>::type* = nullptr,
+                typename std::enable_if<std::is_integral<BValue_t>::value>::type* = nullptr>
+    constexpr color24_t(RValue_t const& valR, GValue_t const& valG, BValue_t const& valB)
         : r(valR), g(valG), b(valB) {}
-    constexpr color24_t(const color24_t &rhs) : r(rhs.r), g(rhs.g), b(rhs.b) {}
 
     template<typename COLOR>
-    INLINE_CONSTEXPR color24_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()) { }
+    constexpr color24_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()) { }
 
     INLINE_CONSTEXPR color24_t &operator=(const color24_t &rhs) = default;
     template<typename COLOR>
@@ -397,12 +402,17 @@ struct color32_t
     uint8_t r, g, b, a;
 
     constexpr color32_t() = default;
-    constexpr color32_t(const uint8_t valR, const uint8_t valG, const uint8_t valB, const uint8_t valA)
+    constexpr color32_t(const color32_t &rhs) = default;
+    template<typename RValue_t, typename GValue_t, typename BValue_t, typename AValue_t,
+                typename std::enable_if<std::is_integral<RValue_t>::value>::type* = nullptr,
+                typename std::enable_if<std::is_integral<GValue_t>::value>::type* = nullptr,
+                typename std::enable_if<std::is_integral<BValue_t>::value>::type* = nullptr,
+                typename std::enable_if<std::is_integral<AValue_t>::value>::type* = nullptr>
+    constexpr color32_t(RValue_t const& valR, GValue_t const& valG, BValue_t const& valB, AValue_t const& valA)
         : r(valR), g(valG), b(valB), a(valA) {}
-    constexpr color32_t(const color32_t &rhs) : r(rhs.r), g(rhs.g), b(rhs.b), a(rhs.a) {}
 
-    template<typename COLOR>
-    INLINE_CONSTEXPR color32_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()), a(rhs.A()) { }
+    template<typename COLOR, typename std::enable_if<!std::is_integral<COLOR>::value>::type* = nullptr>
+    constexpr color32_t(const COLOR &rhs) : r(rhs.R()), g(rhs.G()), b(rhs.B()), a(rhs.A()) { }
 
     INLINE_CONSTEXPR color32_t &operator=(const color32_t &rhs) = default;
     template<typename COLOR>
@@ -420,8 +430,8 @@ struct color32_t
     INLINE_CONSTEXPR uint8_t A() const { return a; }
     INLINE_CONSTEXPR uint8_t V() const { return (R() + G() + B()) / 3; }
     INLINE_CONSTEXPR uint8_t RGB8() const { return (((r * 0x7)/0xFF) << 5) |
-                                         (((g * 0x7)/0xFF) << 2) |
-                                         ((b * 0x3)/0xFF); }
+                                                    (((g * 0x7)/0xFF) << 2) |
+                                                    ((b * 0x3)/0xFF); }
     INLINE_CONSTEXPR uint16_t RGB16() const { return (((r * 0x1FU) / 0xFFU) << 0x0BU) | (((g * 0x3FU) / 0xFFU) << 0x05U) | ((b * 0x1FU) / 0xFFU); }
     INLINE_CONSTEXPR uint32_t RGBA32() const { return (r << 24U) | (g << 16U) | (b << 8U) | a; }
 };
